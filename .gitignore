@@ -1,0 +1,36 @@
+# Raw data (CSVs, ~49 GB)
+data/
+
+# Original zip archives (~22 GB)
+origs/
+
+# Generated artifacts (~1.4 GB) — deploy via SCP, not git
+artifacts/*.parquet
+artifacts/*.json
+!artifacts/.gitkeep
+
+# Test artifacts
+artifacts_test/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/

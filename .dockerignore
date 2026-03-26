@@ -1,0 +1,15 @@
+# Не копировать в образ: данные, ноутбуки, артефакты (монтируются при запуске)
+data/
+artifacts/
+*.ipynb
+docs/
+*.md
+!server/README.md
+.git
+.gitignore
+.env*
+*.pyc
+__pycache__
+.pytest_cache
+.coverage
+htmlcov/

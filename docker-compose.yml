@@ -1,0 +1,31 @@
+# Локальный запуск ML inference (из каталога ml/ или из корня репо)
+# Из ml/: так docker compose up --build
+# Из корня: docker compose -f ml/docker-compose.yml --project-directory ml up --build
+
+services:
+  ml:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8001:8000"
+    environment:
+      - ARTIFACTS_DIR=/app/artifacts
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    labels:
+      logging.enabled: "true"
+      logging.jobname: "ml-inference"
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').getcode() == 200 else 1)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s

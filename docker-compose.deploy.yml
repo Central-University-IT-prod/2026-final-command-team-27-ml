@@ -1,0 +1,34 @@
+# Деплой ML на отдельной VM
+# Бэкенд обращается по http://<ML_VM_IP>:<ML_APP_PORT> (задать ML_SERVICE_URL в backend CI)
+# Переменные: ML_APP_IMAGE, ML_ARTIFACTS_PATH, ML_APP_PORT
+
+services:
+  ml:
+    image: ${ML_APP_IMAGE}
+    pull_policy: always
+    restart: unless-stopped
+    ports:
+      - "${ML_APP_PORT:-8000}:8000"
+    environment:
+      ARTIFACTS_DIR: /app/artifacts
+    volumes:
+      - ${ML_ARTIFACTS_PATH:-/opt/ml-artifacts}:/app/artifacts:ro
+    labels:
+      logging.enabled: "true"
+      logging.jobname: "ml-inference"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health').getcode() == 200 else 1)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: ${ML_MEMORY_LIMIT:-12G}
